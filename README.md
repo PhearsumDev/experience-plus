@@ -6,6 +6,8 @@
 
 Experience Plus is a World of Warcraft: Forever addon that adds the XP waiting in your completed quests to the experience bar you already have, so you can see where you'll land before you hand anything in. It also works on TBC Anniversary.
 
+![Completed quest XP on the experience bar](media/1-experience-plus.png)
+
 ## Features
 
 - **Quest XP on the bar:** a coloured segment for everything your finished quests will give you, with rested XP still visible
@@ -19,6 +21,10 @@ Experience Plus is a World of Warcraft: Forever addon that adds the XP waiting i
 - **Languages:** English, German, French, Spanish, Russian and Brazilian Portuguese
 
 Works with Bartender4, Dominos, Titan Panel, ElvUI data texts and other data broker displays.
+
+![Quest XP in the quest log](media/3-quest-log.png)
+
+![The dungeon card](media/4-dungeon-card.png)
 
 ## Installing
 
