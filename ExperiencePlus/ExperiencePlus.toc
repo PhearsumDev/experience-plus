@@ -1,0 +1,39 @@
+## Interface: 16001, 20505, 20506, 120100, 120105
+## Title: Experience|cffffd100Plus|r
+## Notes: Shows the XP waiting in your completed quests on the experience bar, plus XP per hour, time to level and your questing stats.
+## Notes-deDE: Zeigt die EP deiner abgeschlossenen Quests auf der Erfahrungsleiste, dazu EP pro Stunde, Zeit bis zur Stufe und deine Quest-Statistiken.
+## Notes-frFR: Affiche l'EXP de vos quêtes terminées sur la barre d'expérience, avec l'EXP par heure, le temps avant le niveau et vos statistiques de quêtes.
+## Notes-esES: Muestra los PE de tus misiones completadas en la barra de experiencia, además de PE por hora, tiempo para subir y tus estadísticas de misiones.
+## Notes-esMX: Muestra los PE de tus misiones completadas en la barra de experiencia, además de PE por hora, tiempo para subir y tus estadísticas de misiones.
+## Notes-ruRU: Показывает опыт выполненных заданий на полосе опыта, а также опыт в час, время до уровня и статистику заданий.
+## Notes-ptBR: Mostra a EXP das suas missões concluídas na barra de experiência, além de EXP por hora, tempo até o nível e suas estatísticas de missões.
+## Version: 1.21.0
+## SavedVariables: ExperiencePlusDB
+## SavedVariablesPerCharacter: ExperiencePlusCharDB
+## OptionalDeps: Questie, Dominos, Dominos_Progress, Bartender4
+## IconTexture: Interface\Icons\INV_Misc_Book_09
+## AddonCompartmentFunc: ExperiencePlus_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: ExperiencePlus_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: ExperiencePlus_OnAddonCompartmentLeave
+
+Libs\LibStub.lua
+Libs\CallbackHandler-1.0.lua
+Libs\LibDataBroker-1.1.lua
+
+Locales\Locales.lua
+Locales\deDE.lua
+Locales\frFR.lua
+Locales\esES.lua
+Locales\ruRU.lua
+Locales\ptBR.lua
+
+Core.lua
+Stats.lua
+Dungeon.lua
+Bar.lua
+BarText.lua
+QuestLog.lua
+Options.lua
+StatsUI.lua
+RunCard.lua
+Broker.lua
