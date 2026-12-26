@@ -704,31 +704,45 @@ function ns.MatchFormat(msg, pattern, order)
 	return args
 end
 
-local restedKill, restedOrder, plainKill, plainOrder
+-- The game words a kill differently when you're rested, in a group or in a raid, and some
+-- languages change the whole sentence, so every version is read from the game's own text.
+local restedKills, plainKills
 local function BuildKillPatterns()
-	local first = COMBATLOG_XPGAIN_FIRSTPERSON or "%s dies, you gain %d experience."
-	local rested = COMBATLOG_XPGAIN_EXHAUSTION1 or "%s dies, you gain %d experience. (%s exp %s bonus)"
-	-- rested kills: argument 2 is the total, argument 3 the rested bonus ("+45")
-	restedKill, restedOrder = ns.ToPattern(rested)
-	restedKill = "^" .. restedKill
-	-- any other kill starts like the plain message (group and penalty versions add to the end)
-	plainKill, plainOrder = ns.ToPattern((first:gsub("[%.。]%s*$", "")))
-	plainKill = "^" .. plainKill
+	local function Add(list, text, tail)
+		if type(text) ~= "string" then return end
+		if tail then text = text:gsub("[%.。]%s*$", "") end -- penalties and the like add to the end
+		local pattern, order = ns.ToPattern(text)
+		list[#list + 1] = { "^" .. pattern, order }
+	end
+	restedKills, plainKills = {}, {}
+	-- argument 2 is the total, argument 3 the rested bonus ("+45")
+	Add(restedKills, COMBATLOG_XPGAIN_EXHAUSTION1_GROUP)
+	Add(restedKills, COMBATLOG_XPGAIN_EXHAUSTION1_RAID)
+	Add(restedKills, COMBATLOG_XPGAIN_EXHAUSTION2_GROUP)
+	Add(restedKills, COMBATLOG_XPGAIN_EXHAUSTION2_RAID)
+	Add(restedKills, COMBATLOG_XPGAIN_EXHAUSTION1 or "%s dies, you gain %d experience. (%s exp %s bonus)")
+	Add(restedKills, COMBATLOG_XPGAIN_EXHAUSTION2)
+	Add(plainKills, COMBATLOG_XPGAIN_FIRSTPERSON or "%s dies, you gain %d experience.", true)
+	Add(plainKills, COMBATLOG_XPGAIN_FIRSTPERSON_GROUP)
+	Add(plainKills, COMBATLOG_XPGAIN_FIRSTPERSON_RAID)
 end
 
--- Returns the XP a kill gave without rested, or nil if the message isn't a kill.
+-- Returns the XP a kill gave without rested, then the total, or nil if it isn't a kill.
 function ns.ParseKillXP(msg)
-	if not restedKill then BuildKillPatterns() end
-	local args = ns.MatchFormat(msg, restedKill, restedOrder)
-	if args and tonumber(args[2]) then
-		local total = tonumber(args[2])
-		local bonus = tonumber(args[3] and args[3]:match("%d+")) or 0
-		return max(total - bonus, 1), total
+	if not restedKills then BuildKillPatterns() end
+	for _, p in ipairs(restedKills) do
+		local args = ns.MatchFormat(msg, p[1], p[2])
+		local total = args and tonumber(args[2])
+		if total then
+			local bonus = tonumber(args[3] and args[3]:match("%d+")) or 0
+			return max(total - bonus, 1), total
+		end
 	end
-	args = ns.MatchFormat(msg, plainKill, plainOrder)
-	local total = args and tonumber(args[2])
-	if not total then return end
-	return total, total
+	for _, p in ipairs(plainKills) do
+		local args = ns.MatchFormat(msg, p[1], p[2])
+		local total = args and tonumber(args[2])
+		if total then return total, total end
+	end
 end
 
 -- Recent kill XP is kept per character (not per session), so the estimate is ready as soon

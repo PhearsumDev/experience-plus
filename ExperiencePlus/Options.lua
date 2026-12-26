@@ -144,7 +144,7 @@ local function RegisterSettings()
 			layout:AddInitializer(CreateSettingsButtonInitializer(name, text, onClick, tip, false))
 		end
 	end
-	pcall(Button, page, nil, "", L["Use Blizzard's colours"], function() ns:ResetBarColors() end,
+	pcall(Button, page, nil, " ", L["Use Blizzard's colours"], function() ns:ResetBarColors() end,
 		L["Puts the XP and rested XP colours back to Blizzard's defaults."])
 	Check("hideDividers", L["Hide bar dividers"],
 		L["Hides the vertical lines that split the experience bar into 20 segments, for one smooth bar. A reputation bar shown in the same place loses its lines too. Using Dominos? Set its experience bar to 1 segment in Dominos' own settings instead."])
@@ -196,7 +196,7 @@ local function RegisterSettings()
 
 	-- the other pages are easy to miss in the list on the left, so the main one links to them
 	for i, p in ipairs(pages) do
-		pcall(Button, main, mainLayout, i == 1 and L["More options"] or "", p.name,
+		pcall(Button, main, mainLayout, i == 1 and L["More options"] or " ", p.name,
 			function() S.OpenToCategory(p.category:GetID()) end, p.tip)
 	end
 

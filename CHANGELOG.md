@@ -1,5 +1,11 @@
 # Experience Plus changelog
 
+## 1.21.1
+
+- Tidied up the questing stats window: long quest names no longer run over their labels, large amounts of gold stay in their box, times on the chart aren't cut off, and the character list fits long realm names
+- Rested kills in a group or raid are now read properly, so they no longer push up your XP per kill. In Russian, some group kills weren't counted at all
+- Lined up the "More options" buttons, and the tooltip no longer says "1 kills"
+
 ## 1.21.0
 
 - **A shorter tooltip.** XP needed, where your turn-ins land you, time to level, and your five biggest completed quests. Hold Shift to see everything, or turn on "Always full tooltip" to keep it the way it was

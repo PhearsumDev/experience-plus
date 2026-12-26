@@ -7,7 +7,7 @@
 ## Notes-esMX: Muestra los PE de tus misiones completadas en la barra de experiencia, además de PE por hora, tiempo para subir y tus estadísticas de misiones.
 ## Notes-ruRU: Показывает опыт выполненных заданий на полосе опыта, а также опыт в час, время до уровня и статистику заданий.
 ## Notes-ptBR: Mostra a EXP das suas missões concluídas na barra de experiência, além de EXP por hora, tempo até o nível e suas estatísticas de missões.
-## Version: 1.21.0
+## Version: 1.21.1
 ## SavedVariables: ExperiencePlusDB
 ## SavedVariablesPerCharacter: ExperiencePlusCharDB
 ## OptionalDeps: Questie, Dominos, Dominos_Progress, Bartender4

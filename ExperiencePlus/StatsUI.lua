@@ -49,6 +49,25 @@ local function Text(parent, size, color, justify, layer)
 	return fs
 end
 
+-- Make text fit: smaller, down to 9, then cut short with "..."
+local function Fit(fs, width, size)
+	fs:SetWidth(0)
+	for s = size, 9, -1 do
+		fs:SetFont(FontPath(), s, "")
+		local w = fs:GetStringWidth()
+		if type(w) ~= "number" or w <= width then return end
+	end
+	fs:SetWidth(width)
+end
+
+-- Money for a small space: silver and copper stop mattering once there's plenty of gold
+local function RoundMoney(copper)
+	copper = floor(copper or 0)
+	if copper >= 10000000 then return ns.Money(copper - copper % 10000) end
+	if copper >= 1000000 then return ns.Money(copper - copper % 100) end
+	return ns.Money(copper)
+end
+
 local function Panel(parent)
 	local p = CreateFrame("Frame", nil, parent, "BackdropTemplate")
 	p:SetBackdrop({
@@ -136,6 +155,7 @@ local function BuildTiles(parent)
 		t.sub = Text(t, 11, GREY)
 		t.sub:SetPoint("BOTTOMLEFT", 12, 11)
 		t.sub:SetWidth(w - 20)
+		t.innerW = w - 24
 		tiles[i] = t
 	end
 	tiles[1].label:SetText(L["QUESTS COMPLETED"])
@@ -251,7 +271,7 @@ local function FillChart(p, who)
 			local timeText = ns.Time(played)
 			if e.current then
 				SetColor(s.bar, qc, 0.4)
-				s.time:SetText(format(L["%s so far"], timeText))
+				s.time:SetText(timeText) -- the faded bar says it isn't finished
 				s.time:SetTextColor(qc[1], qc[2], qc[3])
 				s.level:SetTextColor(qc[1], qc[2], qc[3])
 			elseif e.bucket.partial then
@@ -267,7 +287,6 @@ local function FillChart(p, who)
 			end
 			if fastest and fastest.level == e.level then
 				s.glow:Show()
-				s.time:SetText(format(L["%s fastest"], timeText))
 				s.time:SetTextColor(GOLD[1], GOLD[2], GOLD[3])
 			else
 				s.glow:Hide()
@@ -280,7 +299,8 @@ local function FillChart(p, who)
 		end
 	end
 
-	p.legend:SetText(Hex(qc) .. L["Time played"] .. "|r   " .. Hex(GREY) .. L["faded: current level, or * part-tracked"] .. "|r")
+	p.legend:SetText(Hex(qc) .. L["Time played"] .. "|r   " .. Hex(GREY) .. L["gold: fastest   faded: current level   *: part-tracked"] .. "|r")
+	Fit(p.legend, 420, 11)
 	if shown == 0 then
 		p.empty:SetText(L["Play a little and your time at each level shows up here."])
 		p.empty:Show()
@@ -408,9 +428,9 @@ local function BuildZones(parent, width, height)
 		local r = {}
 		r.name = Text(p, 12, WHITE)
 		r.name:SetPoint("TOPLEFT", 12, y)
-		r.name:SetWidth(width * 0.5)
 		r.value = Text(p, 12, GREY, "RIGHT")
 		r.value:SetPoint("TOPRIGHT", -12, y)
+		r.name:SetPoint("RIGHT", r.value, "LEFT", -8, 0)
 		r.track = Bar(p, "ARTWORK")
 		r.track:SetColorTexture(0.18, 0.15, 0.09, 1)
 		r.track:SetPoint("TOPLEFT", 12, y - 17)
@@ -462,7 +482,15 @@ local function BuildHighlights(parent, width, height)
 	p.rows = {}
 	for i = 1, 5 do
 		p.rows[i] = Row(p, i, 24, width)
-		p.rows[i].right:SetWidth(width * 0.58)
+		-- the number keeps its place on the right; a long quest name gives way, not the label
+		local r = p.rows[i]
+		if i <= 2 then
+			r.amount = Text(p, 12, WHITE, "RIGHT")
+			r.amount:SetPoint("TOPRIGHT", -12, -36 - (i - 1) * 24)
+			r.right:ClearAllPoints()
+			r.right:SetPoint("RIGHT", r.amount, "LEFT", 0, 0)
+		end
+		r.right:SetPoint("LEFT", r.left, "RIGHT", 10, 0)
 	end
 	p.rows[1].left:SetText(L["Most valuable quest"])
 	p.rows[2].left:SetText(L["Richest quest"])
@@ -478,8 +506,10 @@ local function FillHighlights(p, who)
 	-- with every character shown, say whose it was
 	local function By(e) return all and e and ("  " .. ns:CharLabel(e)) or "" end
 	local quest, rich = ns:StatsBest(who)
-	p.rows[1].right:SetText(quest and format("%s %s+%s|r%s", quest.title, Hex(qc), ns.Long(quest.xp), By(quest.e)) or "-")
-	p.rows[2].right:SetText(rich and format("%s · %s%s", rich.title, ns.Money(rich.money), By(rich.e)) or "-")
+	p.rows[1].right:SetText(quest and quest.title .. By(quest.e) or "-")
+	p.rows[1].amount:SetText(quest and "  " .. Hex(qc) .. "+" .. ns.Long(quest.xp) .. "|r" or " ")
+	p.rows[2].right:SetText(rich and rich.title .. By(rich.e) or "-")
+	p.rows[2].amount:SetText(rich and "  " .. RoundMoney(rich.money) or " ")
 	local fastest, slowest = ns:StatsLevelExtremes(who)
 	p.rows[3].right:SetText(fastest and format(L["%d in %s"], fastest.level, ns.Time(fastest.bucket.played)) .. By(fastest.e) or "-")
 	p.rows[4].right:SetText(slowest and slowest ~= fastest and format(L["%d in %s"], slowest.level, ns.Time(slowest.bucket.played)) .. By(slowest.e) or "-")
@@ -503,7 +533,6 @@ local function BuildRecent(parent, width, height)
 		local r = {}
 		r.title = Text(p, 12, WHITE)
 		r.title:SetPoint("TOPLEFT", 12, y)
-		r.title:SetWidth(width - 150)
 		r.xp = Text(p, 12, WHITE, "RIGHT")
 		r.xp:SetPoint("TOPRIGHT", -74, y)
 		r.money = Text(p, 12, GREY, "RIGHT")
@@ -513,6 +542,7 @@ local function BuildRecent(parent, width, height)
 	p.empty = Text(p, 12, GREY)
 	p.empty:SetPoint("TOPLEFT", 12, -38)
 	p.empty:SetText(L["No quests handed in yet."])
+	p.textW = width - 24
 	return p
 end
 
@@ -536,7 +566,10 @@ local function FillRecent(p, who)
 			r.title:SetText(who == "ALL" and format("%s  %s", e.title, ns:CharLabel(e.e)) or e.title)
 			r.xp:SetText((e.xp or 0) > 0 and ("+" .. ns.Long(e.xp)) or "")
 			r.xp:SetTextColor(qc[1], qc[2], qc[3])
-			r.money:SetText(ShortMoney(e.money))
+			local money = ShortMoney(e.money)
+			r.money:SetText(money)
+			-- the name gets whatever room the XP and money leave
+			r.title:SetWidth(p.textW - ((e.xp or 0) > 0 and 126 or money ~= "" and 62 or 0))
 		end
 	end
 	p.empty:SetShown(#recent == 0)
@@ -715,6 +748,7 @@ local function Build()
 	-- character picker: this character, an alt, or all of them
 	f.charButton = FlatButton(f, L["This character"], 176, 24)
 	f.charButton:SetPoint("TOPRIGHT", bx - 6, -26)
+	f.subtitleW = W + (bx - 6 - 176) - (PAD + 62) - 12 -- the line under the title stops short of it
 	-- a down arrow from the game's own scroll buttons (the font has no arrow character)
 	local arrow = f.charButton:CreateTexture(nil, "OVERLAY")
 	arrow:SetTexture("Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Up")
@@ -873,6 +907,7 @@ function ns:OpenCharMenu()
 		end
 	end
 	local current = SelectedWho()
+	local widest = 204
 	for i, entry in ipairs(entries) do
 		local b = menu.items[i]
 		if not b then
@@ -884,6 +919,8 @@ function ns:OpenCharMenu()
 			menu.items[i] = b
 		end
 		b.text:SetText(entry.text)
+		local w = b.text:GetStringWidth()
+		if type(w) == "number" then widest = max(widest, w) end
 		b:SetActive(entry.who == current)
 		b:SetScript("OnClick", function()
 			ns.db.statsWho = entry.who
@@ -893,6 +930,9 @@ function ns:OpenCharMenu()
 		b:Show()
 	end
 	for i = #entries + 1, #menu.items do menu.items[i]:Hide() end
+	-- as wide as the longest name and realm
+	for i = 1, #entries do menu.items[i]:SetWidth(widest + 20) end
+	menu:SetWidth(widest + 36)
 	menu:SetHeight(16 + #entries * 24 - 2)
 	menu:Show()
 end
@@ -918,7 +958,7 @@ local function FillTiles(f, range, b, who)
 	end
 
 	-- Gold
-	t[2].value:SetText(ns.Money(b.money or 0))
+	t[2].value:SetText(RoundMoney(b.money))
 	t[2].sub:SetText((b.quests or 0) > 0 and format(L["%s per quest"], ShortMoney((b.money or 0) / b.quests)) or RangeWord(range))
 
 	-- XP
@@ -993,8 +1033,12 @@ function ns:RefreshStats()
 			(GetRealZoneText and GetRealZoneText()) or "", since))
 	end
 
+	Fit(f.subtitle, f.subtitleW, 12)
+	Fit(f.charButton.text, 144, 12)
+
 	if tab == "overview" then
 		FillTiles(f, range, b, who)
+		for _, t in ipairs(f.tiles) do Fit(t.value, t.innerW, 22) end
 		FillChart(f.chart, who)
 		FillSources(f.sources, b)
 		FillZones(f.zones, who)

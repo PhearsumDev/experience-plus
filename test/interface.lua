@@ -47,3 +47,8 @@ TEST["colour list and swatch stay in step"] = function()
 	Start(); SETTINGS.ExperiencePlus_colorPreset:SetValue("gold"); eq(ns.db.questColor, "ffffc21f")
 	SETTINGS.ExperiencePlus_questColor:SetValue("ff123456"); eq(ns.db.colorPreset, "custom")
 end
+TEST["the tooltip counts one kill as one kill"] = function()
+	Start(); ns.char.levelStats = { level = G.level, played = 60, kills = 1, quests = 1, xp = 0 }
+	Gain(100); G.shift = true; ns:FillTooltip(GameTooltip, true)
+	if LOCALE == "enUS" then hasnt(GameTooltip:Dump(), "1 kills"); hasnt(GameTooltip:Dump(), "1 quests") end
+end

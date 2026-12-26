@@ -233,7 +233,7 @@ local function DrawFull(tt, footer)
 	if st then
 		ns:TickPlayed()
 		Row(tt, st.partial and L["This level (so far)"] or L["This level"],
-			format(L["%s  |  %s kills  |  %s quests"], ns.Time(st.played), ns.Long(st.kills or 0), ns.Long(st.quests or 0)),
+			table.concat({ ns.Time(st.played), ns.Plural(st.kills or 0, "%s kill", "%s kills"), ns.Plural(st.quests or 0, "%s quest", "%s quests") }, "  |  "),
 			0.8, 0.8, 0.8)
 	end
 
