@@ -2,22 +2,15 @@
 
 ## 1.21.1
 
-- Tidied up the questing stats window: long quest names no longer run over their labels, large amounts of gold stay in their box, times on the chart aren't cut off, and the character list fits long realm names
-- Rested kills in a group or raid are now read properly, so they no longer push up your XP per kill. In Russian, some group kills weren't counted at all
-- Lined up the "More options" buttons, and the tooltip no longer says "1 kills"
-
-## 1.21.0
-
 - **A shorter tooltip.** XP needed, where your turn-ins land you, time to level, and your five biggest completed quests. Hold Shift to see everything, or turn on "Always full tooltip" to keep it the way it was
 - **See past the level.** When your completed quests are enough to level, the tooltip shows where you'll end up, like "Level 54 + 30%". The Completed quest XP bar text shows it too
 - **Steadier time to level.** A quest now counts towards XP per hour when you finish it, not when you hand it in, so handing in a pile of quests no longer makes time to level far too short for the next 15 minutes. Quests you finished before logging in aren't counted
 - **Simpler options.** The main page now has six options, with the rest on their own pages: Bar and colours, Bar Text, Tooltip and quest log, and Other. Your settings are kept
 - **Bar text layouts.** Pick a ready-made layout (Blizzard's, Percent, Leveling, Quests or Everything), or place each part yourself as before
-
-## 1.20.1
-
-- Fixed completed quest XP disappearing from the bar when you had three or more completed quests that all gave the same XP. On WoW: Forever this could also show a message asking you to install Questie, which Forever doesn't need
 - **Fairer dungeon card.** Quests you finish inside a dungeon now count towards that run's XP per hour, even though you hand them in later, and the card shows how much XP is still waiting in them. "The rest of your session" is measured the same way and leaves out your other dungeon runs. Your best XP/hr for each dungeon carries over
+- Fixed completed quest XP disappearing from the bar when you had three or more completed quests that all gave the same XP. On WoW: Forever this could also show a message asking you to install Questie, which Forever doesn't need
+- Rested kills in a group or raid are now read properly, so they no longer push up your XP per kill. In Russian, some group kills weren't counted at all
+- Tidied up the questing stats window: long quest names no longer run over their labels, large amounts of gold stay in their box, times on the chart aren't cut off, and the character list fits long realm names
 - The completed quests filter in the quest log now uses the same check as the bar, so both agree on which quests are ready to hand in
 - Experience Plus no longer changes any of Polestar's settings. If you use Polestar and its quest XP went missing from the XP bar, turn it back on under Polestar options > Quality of Life > Leveling > Completed quest XP
 - Fixed a few pieces of text that stayed in English in other languages

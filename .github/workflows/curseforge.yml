@@ -60,7 +60,7 @@ jobs:
               380??) type=81212 ;;  # Titan Reforged
               40???) type=77522 ;;  # Cataclysm
               50???) type=79434 ;;  # Mists
-              *) type=517 ;;        # Retail
+              *) echo "$i is retail, so it's left out"; continue ;;
             esac
             name="$((i / 10000)).$((i / 100 % 100)).$((i % 100))"
             id=$(jq -r --arg n "$name" --argjson t "$type" \
