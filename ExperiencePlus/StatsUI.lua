@@ -671,7 +671,7 @@ end
 local function ZonesData(who)
 	local out = {}
 	for _, z in ipairs(ns:StatsZones(who)) do
-		out[#out + 1] = { z.name, ns.Long(z.xp), ns.Long(z.quests), ns.Money(z.money) }
+		out[#out + 1] = { z.name, ns.Long(z.xp), z.rate and ns.Long(z.rate) or "-", ns.Long(z.quests), ns.Money(z.money) }
 	end
 	return out
 end
@@ -821,11 +821,19 @@ local function Build()
 	}, L["Nothing recorded yet. Your levels appear here as you play."])
 	f.zonesTab = ListHolder()
 	f.zonesList = BuildList(f.zonesTab, {
-		{ label = L["Zone"], width = 340 },
-		{ label = L["XP"], width = 140, justify = "RIGHT" },
-		{ label = L["Quests"], width = 100, justify = "RIGHT" },
-		{ label = L["Gold from quests"], width = 260, justify = "RIGHT" },
+		{ label = L["Zone"], width = 290 },
+		{ label = L["XP"], width = 120, justify = "RIGHT" },
+		{ label = L["XP / hour"], width = 120, justify = "RIGHT" },
+		{ label = L["Quests"], width = 90, justify = "RIGHT" },
+		{ label = L["Gold from quests"], width = 208, justify = "RIGHT" },
 	}, L["Nothing recorded yet. Zones appear here as you earn XP in them."])
+	f.zonesList:ClearAllPoints()
+	f.zonesList:SetPoint("TOPLEFT")
+	f.zonesList:SetPoint("BOTTOMRIGHT", 0, 22)
+	local zoneNote = Text(f.zonesTab, 11, DIM)
+	zoneNote:SetPoint("BOTTOMLEFT", 2, 3)
+	zoneNote:SetWidth(INNER)
+	zoneNote:SetText(L["XP per hour is counted from version 1.22 on, after 10 minutes in a zone. Quests count in the zone you finished them in."])
 	f.questsTab = ListHolder()
 	f.questsList = BuildList(f.questsTab, {
 		{ label = L["Quest"], width = 290 },

@@ -24,7 +24,9 @@ end
 
 local function SetXPText(fs, questID, xp)
 	fs:SetText(format(L["%s XP"], ns.Long(xp)))
-	if ns.IsReady(questID) then
+	if ns.NextLevelXP(questID, xp) then
+		fs:SetTextColor(1, 0.6, 0.2) -- gives less once you level up
+	elseif ns.IsReady(questID) then
 		fs:SetTextColor(ns:GetQuestColor())
 	else
 		fs:SetTextColor(0.7, 0.7, 0.7)
@@ -63,6 +65,17 @@ local function DecorateLogButton(button)
 	local after = text:GetHeight()
 	if after ~= before then button:SetHeight(button:GetHeight() + after - before) end
 end
+
+-- Hovering a quest says what the orange means
+local function AddLogTooltip(button)
+	local questID = button.questID or (button.info and button.info.questID)
+	if not (ns.db and ns.db.questLogXP and questID) then return end
+	local later = ns.NextLevelXP(questID, XPFor(questID, button.info and button.info.level))
+	if not later then return end
+	GameTooltip:AddLine(format(L["Drops to about %s XP at level %d."], ns.Long(later), UnitLevel("player") + 1), 1, 0.6, 0.2, true)
+	GameTooltip:Show()
+end
+ns.AddLogTooltip = AddLogTooltip
 
 -- Whether the quests under a header (by its quest log index) include a completed one
 local function HeaderHasCompleted(headerIndex)
@@ -292,6 +305,9 @@ local function Setup()
 	if not logHooked and type(QuestLogQuests_Update) == "function" and QuestScrollFrame then
 		logHooked = true
 		hooksecurefunc("QuestLogQuests_Update", function() pcall(AfterLogUpdate) end)
+		if type(QuestMapLogTitleButton_OnEnter) == "function" then
+			hooksecurefunc("QuestMapLogTitleButton_OnEnter", function(button) pcall(AddLogTooltip, button) end)
+		end
 		pcall(CreateFilterButton)
 		pcall(AddToSettingsMenu)
 	end
@@ -324,6 +340,10 @@ ns:OnUpdateAll(function()
 	if not ns.loggedIn then return end
 	UpdateFilterButton()
 	ns:RefreshTrackerXP()
+	local level = UnitLevel("player")
+	if ns.questLogLevel ~= level then -- levelled up: XP and warnings have changed
+		ns.questLogLevel, ns.questLogDirty = level, true
+	end
 	if ns.questLogDirty then
 		ns.questLogDirty = false
 		RefreshLog()

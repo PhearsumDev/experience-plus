@@ -16,7 +16,8 @@ Experience Plus is a World of Warcraft: Forever addon that adds the XP waiting i
 - **Steady XP per hour:** quests count when you finish them, so a big hand-in doesn't throw off time to level
 - **Quest log and tracker:** each quest's XP beside its name, and a button that shows only the quests ready to hand in (Forever)
 - **Dungeon card:** your time, XP, XP per hour and deaths when you leave, compared with the rest of your session
-- **Questing stats:** time per level, where your XP came from, zones, gold and recent turn-ins, for every character
+- **Outlevel warning:** quests that will give less XP after your next level show in orange (Forever)
+- **Questing stats:** time per level, where your XP came from, XP per hour by zone, gold and recent turn-ins, for every character
 - **Bar text and colours:** ready-made layouts, or place each part yourself
 - **Languages:** English, German, French, Spanish, Russian and Brazilian Portuguese
 

@@ -80,6 +80,22 @@ local function AfterTurnIns(after, afterPct)
 	return ns:LandingText() or format("%s  (%s)", ns.Long(after), ns.Pct(afterPct))
 end
 
+-- Completed quests that lose XP if you level up before handing them in are picked out in orange,
+-- with the total at stake
+local FADE_R, FADE_G, FADE_B = 1, 0.6, 0.2
+
+local function QuestRow(tt, e, left, right, r, g, b)
+	if e.fades then r, g, b = FADE_R, FADE_G, FADE_B end
+	Row(tt, left, right, r, g, b)
+end
+
+local function FadeLine(tt)
+	local q = ns.quests
+	if (q.fading or 0) == 0 then return end
+	tt:AddDoubleLine(format(L["Worth less at level %d"], UnitLevel("player") + 1) .. " (" .. q.fading .. ")",
+		"-" .. ns.Long(q.fadeLoss), FADE_R, FADE_G, FADE_B, FADE_R, FADE_G, FADE_B)
+end
+
 -- The usual tooltip: where you are, where your quests land you, and the quests worth most
 local SHORT_LIST = 5
 
@@ -110,7 +126,7 @@ local function DrawShort(tt, footer)
 			end
 		else
 			for i = 1, min(q.count, SHORT_LIST) do
-				Row(tt, q.list[i].title, "+" .. ns.Long(q.list[i].xp), qr, qg, qb)
+				QuestRow(tt, q.list[i], q.list[i].title, "+" .. ns.Long(q.list[i].xp), qr, qg, qb)
 				shown = shown + 1
 			end
 			for i = 1, min(#q.unknown, SHORT_LIST - shown) do
@@ -120,6 +136,7 @@ local function DrawShort(tt, footer)
 			total = total - shown
 		end
 		if total > 0 then tt:AddLine(format(L["...and %d more"], total), 0.62, 0.62, 0.62) end
+		FadeLine(tt)
 	end
 	tt:AddLine(" ")
 	tt:AddLine(L["Hold Shift for everything"], 0.5, 0.5, 0.5)
@@ -160,7 +177,7 @@ local function DrawFull(tt, footer)
 					if e.xp > 0 then
 						local mark = e.source == "learned" and "*" or ""
 						if mark ~= "" then anyLearned = true end
-						Row(tt, "   " .. e.title, "+" .. ns.Long(e.xp) .. mark, qr, qg, qb)
+						QuestRow(tt, e, "   " .. e.title, "+" .. ns.Long(e.xp) .. mark, qr, qg, qb)
 					else
 						tt:AddDoubleLine("   " .. e.title, L["XP unknown"], 1, 1, 1, 0.62, 0.62, 0.62)
 					end
@@ -171,7 +188,7 @@ local function DrawFull(tt, footer)
 			for i = 1, min(q.count, room) do
 				local mark = q.list[i].source == "learned" and "*" or ""
 				if mark ~= "" then anyLearned = true end
-				Row(tt, q.list[i].title, "+" .. ns.Long(q.list[i].xp) .. mark, qr, qg, qb)
+				QuestRow(tt, q.list[i], q.list[i].title, "+" .. ns.Long(q.list[i].xp) .. mark, qr, qg, qb)
 				shown = shown + 1
 			end
 			for i = 1, min(#unknown, room - shown) do
@@ -191,6 +208,7 @@ local function DrawFull(tt, footer)
 		if q.count > 0 then
 			local pct = maxXP > 0 and floor(q.total / maxXP * 100) or 0
 			tt:AddDoubleLine(format(L["Total (%d%% of level)"], pct), "+" .. ns.Long(q.total), 1, 0.82, 0, qr, qg, qb)
+			FadeLine(tt)
 		elseif #unknown == 0 then
 			tt:AddLine(L["None of your tracked quests are ready to turn in."], 0.62, 0.62, 0.62)
 		end

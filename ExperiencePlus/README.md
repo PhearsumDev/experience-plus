@@ -16,6 +16,8 @@ On TBC Anniversary the game doesn't tell addons how much XP a quest gives, so th
 
 **Tooltip, XP/hr and time to level.** Hover the bar for the XP you need, where your turn-ins land you (like "Level 54 + 30%"), time to level and your biggest completed quests. Hold Shift for everything: every quest, session XP/hr, time to level after turn-ins, and kills to level (an estimate at first, then the average of your last 15 kills, counting rested XP). Quests count towards XP/hr when you finish them, not when you hand them in, so a big hand-in doesn't throw off time to level.
 
+**Outlevel warning (WoW: Forever).** Quests give full XP until you're more than 5 levels above them, then 80%, 60% and 50%. A quest that will drop when you next level up shows its XP in orange; hover it in the quest log to see what it drops to. The bar's tooltip adds up what your completed quests would lose.
+
 **Questing stats.** `/xpp stats` opens a window with quests completed, gold from quests, XP earned, time played and XP per hour (session, level or all time), a time-per-level chart, where your XP came from, top zones, highlights and recent turn-ins, plus Levels, Zones and Quests tabs. Switch to any of your characters, or see all of them added together.
 
 **Level-up summary.** When you level up, a message in your chat window (only you can see it) shows time played, kills, quests and XP per hour for the level you just finished.

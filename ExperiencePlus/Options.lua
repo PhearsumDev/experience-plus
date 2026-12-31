@@ -172,6 +172,10 @@ local function RegisterSettings()
 			L["Shows how much XP each quest gives beside its name in the quest log. Quests ready to hand in are shown in your quest segment colour."], Dirty)
 		Check("trackerXP", L["Quest XP in the tracker"],
 			L["Shows how much XP each tracked quest gives beside its name in the quest tracker, when the name leaves room for it."])
+		if ns.isForever then
+			Check("outlevelWarning", L["Outlevel warning"],
+				L["Shows a quest's XP in orange when it will give less once you level up, and adds up what your completed quests would lose in the bar's tooltip. Quests give full XP until you're more than 5 levels above them."], Dirty)
+		end
 		Check("completedOnly", L["Completed quests only"],
 			L["Filters the quest log to quests that are ready to hand in. Also in the quest log itself: click the yellow ? beside its settings button."], Dirty)
 	end

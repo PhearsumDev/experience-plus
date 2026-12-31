@@ -12,6 +12,7 @@ local L = ns.L
 
 local floor, max, min, format = math.floor, math.max, math.min, string.format
 
+local ZONE_RATE_MIN = 10 * 60 -- time in a zone before its XP per hour means much
 local RECENT_KEEP = 100 -- recent turn-ins kept for the Quests tab
 
 local function NewBucket()
@@ -146,11 +147,35 @@ function ns:StatsXP(amount, level)
 	if s then
 		local z = ZoneBucket(s, Zone())
 		z.xp = z.xp + amount
+		z.earned = (z.earned or 0) + amount
 	end
+end
+
+-- XP per hour in each zone: "earned" over "time", both counted from 1.22.0 on.
+-- A quest counts in the zone you finished it in, as with your overall XP per hour. Otherwise the
+-- city you hand everything in at would come out on top. Core calls this with the quest's XP as you
+-- finish it, and takes it back off as you hand it in.
+function ns:StatsZoneQuest(xp)
+	local s = self:StatsDB()
+	if not s then return end
+	local z = ZoneBucket(s, Zone())
+	z.earned = (z.earned or 0) + xp
+end
+
+local function Away()
+	if not UnitIsAFK then return false end
+	local afk = UnitIsAFK("player")
+	if issecretvalue and issecretvalue(afk) then return false end -- the game hides this at times
+	return afk and true or false
 end
 
 function ns:StatsPlayed(seconds)
 	AddAll("played", seconds)
+	local s = self:StatsDB()
+	if s and not self:IsCapped() and not Away() then
+		local z = ZoneBucket(s, Zone())
+		z.time = (z.time or 0) + seconds
+	end
 end
 
 -- A kill: total XP it gave and the part that was rested bonus.
@@ -388,14 +413,16 @@ function ns:StatsZones(who)
 		for name, z in pairs(c.e.stats.zones) do
 			local m = merged[name]
 			if not m then
-				m = { name = name, xp = 0, quests = 0, money = 0 }
+				m = { name = name, xp = 0, quests = 0, money = 0, earned = 0, time = 0 }
 				merged[name] = m
 			end
+			m.earned, m.time = m.earned + (z.earned or 0), m.time + (z.time or 0)
 			m.xp, m.quests, m.money = m.xp + (z.xp or 0), m.quests + (z.quests or 0), m.money + (z.money or 0)
 		end
 	end
 	local out = {}
 	for _, m in pairs(merged) do
+		if m.time >= ZONE_RATE_MIN and m.earned > 0 then m.rate = m.earned / m.time * 3600 end
 		if m.xp > 0 or m.quests > 0 then out[#out + 1] = m end
 	end
 	table.sort(out, function(a, b) return a.xp > b.xp end)

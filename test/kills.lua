@@ -1,4 +1,4 @@
--- The game's own kill messages,. Built from its GlobalStrings.
+-- The game's own kill messages. Built from its GlobalStrings.
 KILL_TEXT = {
 	enUS = {
 		COMBATLOG_XPGAIN_EXHAUSTION1 = "%s dies, you gain %d experience. (%s exp %s bonus)",

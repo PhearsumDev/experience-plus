@@ -24,7 +24,7 @@ TEST["options: a short main page and every setting still there"] = function()
 	for _, c in ipairs(CONTROLS) do if c.page == "Experience Plus" and c.setting then main = main + 1 end end
 	eq(main, 6, "main page"); eq(#PAGES, 5, "pages")
 	for key, value in pairs(ns.defaults) do
-		local internal = { statsRange = 1, statsTab = 1, questLogXP = 1, trackerXP = 1, completedOnly = 1 }
+		local internal = { statsRange = 1, statsTab = 1, questLogXP = 1, trackerXP = 1, completedOnly = 1, outlevelWarning = 1 }
 		if value ~= nil and not internal[key] and not SETTINGS["ExperiencePlus_" .. key] then error("no option for " .. key) end
 	end
 end

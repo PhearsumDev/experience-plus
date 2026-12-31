@@ -20,6 +20,7 @@ ns.defaults = {
 	fullTooltip = false,  -- tooltip: always show everything, not just while Shift is held
 	hideDividers = false, -- hide the lines that split the experience bar into segments
 	questLogXP = true,    -- XP beside each quest in the quest log (Forever)
+	outlevelWarning = true, -- point out quests that give less XP once you level up (Forever)
 	trackerXP = true,     -- XP beside each quest in the quest tracker (Forever)
 	completedOnly = false, -- quest log filter: only quests that are ready to hand in
 	-- text on the bar: "off", "left", "center" or "right" for each part (see BarText.lua)
@@ -426,6 +427,35 @@ function ns.QuestXP(questID, questLevel, useGame)
 	return 0, nil
 end
 
+---------------------------------------------------------------------------
+-- Forever pays full XP for quests up to 5 levels below you, then 80%, 60%, and 50% from 8 levels
+-- on. (Vanilla and TBC keep falling, to 10%.) Checked against real turn-ins on the live game.
+-- The game's own figure already has this taken off for your level now.
+---------------------------------------------------------------------------
+local IS_FOREVER = type(CLIENT) == "number" and CLIENT >= 16000 and CLIENT < 17000
+ns.isForever = IS_FOREVER
+
+local function ForeverShare(questLevel, playerLevel)
+	return max(5, min(10, 2 * (questLevel - playerLevel) + 20))
+end
+
+-- What a quest in your log will give once you level up, if that's less than the xp it gives now.
+-- Close rather than exact: the game rounds, so it can be one step out.
+function ns.NextLevelXP(questID, xp)
+	if not (IS_FOREVER and ns.db and ns.db.outlevelWarning and questID and (xp or 0) > 0) then return end
+	local level = UnitLevel("player")
+	-- nothing gives XP at the level cap, so there's no use singling quests out just before it
+	if GetMaxPlayerLevel and level + 1 >= GetMaxPlayerLevel() then return end
+	local QL = C_QuestLog
+	local index = QL and QL.GetLogIndexForQuestID and QL.GetLogIndexForQuestID(questID)
+	local info = index and QL.GetInfo(index)
+	if not info or info.isScaling or (info.level or 0) <= 0 then return end
+	local now, after = ForeverShare(info.level, level), ForeverShare(info.level, level + 1)
+	if after >= now then return end
+	local later = RoundQuestXP(xp * after / now)
+	if later < xp then return later end
+end
+
 -- Lists every quest in the log: calls fn(logIndex, questID, title, isReady, level, zone).
 -- zone is the quest log header the quest sits under (usually its zone).
 local function EachQuest(fn)
@@ -462,6 +492,7 @@ function ns:ScanQuests()
 	q.unknown = q.unknown or {}
 	wipe(q.unknown)
 	q.total, q.count = 0, 0
+	q.fading, q.fadeLoss = 0, 0 -- counted quests that give less once you level up, and how much less
 	local onlyTracked = self.db and self.db.onlyTracked
 
 	local useGame = ns.GameKnowsQuestXP()
@@ -482,6 +513,11 @@ function ns:ScanQuests()
 			q.count = q.count + 1
 			q.total = q.total + xp
 			q.list[q.count] = entry
+			local later = useGame and ns.NextLevelXP(id, xp)
+			if later then
+				entry.fades = true
+				q.fading, q.fadeLoss = q.fading + 1, q.fadeLoss + xp - later
+			end
 		else
 			-- XP unknown: still listed, so nothing goes missing quietly
 			q.unknown[#q.unknown + 1] = entry
@@ -574,6 +610,7 @@ local function Credit(s, questID, xp)
 	s.credited[questID] = xp
 	s.earnedQuests = s.earnedQuests or {}
 	s.earnedQuests[#s.earnedQuests + 1] = { Now(), xp }
+	if ns.StatsZoneQuest then ns:StatsZoneQuest(xp) end
 end
 
 -- Called every few seconds.
@@ -608,6 +645,7 @@ function ns:QuestHandedIn(questID, xp)
 	s.lastHandIn = { questID, Now() }
 	s.handIns = s.handIns or {}
 	s.handIns[#s.handIns + 1] = { Now(), xp }
+	if ns.StatsZoneQuest then ns:StatsZoneQuest(-xp) end -- counted where it was finished instead
 end
 
 local function SumSince(list, from)

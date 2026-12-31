@@ -11,6 +11,7 @@ Experience Plus adds that XP to the bar you already have. Everything waiting in 
 - **Group by zone.** Optional. List your completed quests under the zone they belong to, with each zone's total XP, so the tooltip reads like a route for handing them in.
 - **Know where you'll land.** If turning everything in would level you up, the segment fills to the end of the bar, its glow speeds up, and the tooltip tells you how far past the level you'll get, like "Level 54 + 30%".
 - **XP in your quest log and tracker.** See how much XP each quest gives right beside its name, so you know which ones are worth doing. Quests that are ready to hand in show in your quest segment colour. WoW: Forever.
+- **Outlevel warning.** Quests start giving less XP once you're more than 5 levels above them. Any quest that will drop when you next level up shows its XP in orange, with what it drops to when you hover it. The bar's tooltip adds up how much your completed quests would lose, so you know what to hand in first. WoW: Forever.
 - **Completed quests filter.** One click on the yellow ? at the top of your quest log shows only the quests that are ready to hand in, so you can plan your trip back to town. Click again for everything. WoW: Forever.
 - **Time to hand them in.** The moment your completed quests are enough to level up, a message and a soft ping tell you to head back. Only you see and hear it.
 - **Pick your colour.** Choose from Mint, Gold, Sky, Lavender, Rose and Peach, or pick any colour you like.
@@ -37,6 +38,7 @@ Type `/xpp stats` for a window full of numbers about your questing:
 - **Time per level**: a chart of how long each level took, with your fastest highlighted
 - **Where your XP came from**: quests, kills and exploration, plus your rested bonus
 - **Top zones**, **highlights** (most valuable quest, richest quest, fastest and slowest level, best day) and **recent turn-ins**
+- **XP per hour by zone**, so you can see where you levelled fastest
 - **Levels**, **Zones** and **Quests** tabs with the full lists
 - **Your alts too**: switch to any of your characters, or see **All characters** added together
 

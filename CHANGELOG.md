@@ -1,5 +1,10 @@
 # Experience Plus changelog
 
+## 1.22.0
+
+- **Outlevel warning (WoW: Forever).** Quests give less XP once you're more than 5 levels above them. Any quest that will drop when you next level up now shows its XP in orange in the quest log and tracker, and hovering it in the log shows what it drops to. The bar's tooltip adds up how much your completed quests would lose, so you know what to hand in before you level. You can turn it off under Tooltip and quest log
+- **XP per hour by zone.** The Zones tab in your questing stats now shows how fast you earned XP in each zone. Quests count in the zone you finished them in, not where you handed them in. It starts counting from this version, and a zone shows its rate after 10 minutes there
+
 ## 1.21.1
 
 - **A shorter tooltip.** XP needed, where your turn-ins land you, time to level, and your five biggest completed quests. Hold Shift to see everything, or turn on "Always full tooltip" to keep it the way it was
